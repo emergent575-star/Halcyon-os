@@ -22,6 +22,10 @@ a calmer look and better out-of-the-box defaults.
 | Boot | Hybrid ISO: BIOS + UEFI, **Secure Boot** via Ubuntu's signed shim/GRUB |
 | First run | *Welcome* app: install, Firefox (official Mozilla repo), Flathub, updates, drivers, snapshots, backups, dark mode, dock position |
 
+## Download
+
+**[Get the ISO from the `iso` branch](https://github.com/emergent575-star/Halcyon-os/tree/iso)**: it's split into 22 pieces (GitHub's 100 MB file limit) with one-click join scripts for Windows, macOS and Linux.
+
 ## Install
 
 1. Write the ISO to a USB stick (8 GB+) with **balenaEtcher**, **Rufus** (DD mode), or:
