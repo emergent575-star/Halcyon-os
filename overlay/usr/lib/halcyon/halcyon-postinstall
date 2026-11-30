@@ -1,0 +1,30 @@
+#!/bin/bash
+# Runs inside the freshly installed system (chroot) at the end of installation.
+set -x
+export DEBIAN_FRONTEND=noninteractive
+
+# 1. Pick the right GRUB platform package for this machine (offline, shipped in image)
+if [ -d /sys/firmware/efi ]; then
+    dpkg -i /var/lib/halcyon/debs/grub-efi-amd64_*.deb /var/lib/halcyon/debs/grub-efi-amd64-unsigned_*.deb 2>/dev/null || \
+    dpkg -i /var/lib/halcyon/debs/grub-efi-amd64_*.deb || true
+else
+    echo "grub-pc grub-pc/install_devices_empty boolean true" | debconf-set-selections
+    echo "grub-pc grub-pc/install_devices multiselect " | debconf-set-selections
+    dpkg -i /var/lib/halcyon/debs/grub-pc_*.deb || true
+fi
+apt-mark auto grub-pc-bin grub-efi-amd64-bin >/dev/null 2>&1 || true
+rm -rf /var/lib/halcyon/debs
+
+# 2. Remove the live-session-only bits
+apt-get -y purge casper calamares >/dev/null 2>&1 || true
+apt-get -y autoremove --purge >/dev/null 2>&1 || true
+rm -f /usr/share/applications/halcyon-install.desktop
+
+# 3. Security defaults
+sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf 2>/dev/null || true
+systemctl enable ufw >/dev/null 2>&1 || true
+
+# 4. Make sure the boot splash is used
+sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"/' /etc/default/grub
+grep -q '^GRUB_DISTRIBUTOR=' /etc/default/grub && sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="Halcyon"/' /etc/default/grub || echo 'GRUB_DISTRIBUTOR="Halcyon"' >> /etc/default/grub
+exit 0

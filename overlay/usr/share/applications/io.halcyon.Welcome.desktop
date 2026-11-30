@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome
+GenericName=Halcyon Welcome
+Comment=Get started with Halcyon OS
+Exec=halcyon-welcome
+Icon=halcyon-logo
+Categories=GNOME;GTK;System;
+StartupNotify=true

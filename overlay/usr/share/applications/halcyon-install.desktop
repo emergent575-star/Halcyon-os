@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install Halcyon OS
+Comment=Install Halcyon OS to this computer
+Exec=sh -c 'sudo -E QT_QPA_PLATFORM="wayland;xcb" calamares'
+Icon=halcyon-logo
+Categories=System;
+NoDisplay=false
+StartupWMClass=calamares
+Keywords=installer;calamares;system;

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Halcyon Welcome
+Exec=sh -c '[ -e "$HOME/.config/halcyon-welcome-done" ] || halcyon-welcome'
+Icon=halcyon-logo
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=3

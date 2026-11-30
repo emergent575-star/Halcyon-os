@@ -1,0 +1,170 @@
+#!/usr/bin/python3
+"""Halcyon Welcome - first-run hub for Halcyon OS."""
+import os, subprocess, threading, sys
+import gi
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Gtk, Adw, Gio, GLib
+
+HELPER = "/usr/lib/halcyon/halcyon-helper"
+AUTOSTART = os.path.expanduser("~/.config/autostart/halcyon-welcome.desktop")
+IS_LIVE = os.path.exists("/run/casper") or "boot=casper" in open("/proc/cmdline").read()
+
+
+def have(cmd):
+    return GLib.find_program_in_path(cmd) is not None
+
+
+class Welcome(Adw.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="Welcome to Halcyon OS")
+        self.set_default_size(760, 720)
+        self.toasts = Adw.ToastOverlay()
+        tv = Adw.ToolbarView()
+        hb = Adw.HeaderBar()
+        tv.add_top_bar(hb)
+        self.toasts.set_child(tv)
+        self.set_content(self.toasts)
+
+        page = Adw.PreferencesPage()
+        tv.set_content(page)
+
+        # --- Hero ---
+        hero = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=12, margin_bottom=6)
+        img = Gtk.Image.new_from_icon_name("halcyon-logo"); img.set_pixel_size(112)
+        title = Gtk.Label(label="Welcome to Halcyon OS"); title.add_css_class("title-1")
+        sub = Gtk.Label(label="Fast, calm and ready for work. Built on Ubuntu 24.04 LTS,\nso every Ubuntu app, driver and tutorial works here too.",
+                        justify=Gtk.Justification.CENTER, wrap=True); sub.add_css_class("dim-label")
+        for w in (img, title, sub): hero.append(w)
+        g0 = Adw.PreferencesGroup(); g0.add(hero); page.add(g0)
+
+        # --- Get started ---
+        g = Adw.PreferencesGroup(title="Get started")
+        if IS_LIVE and have("calamares"):
+            g.add(self.row("Install Halcyon OS", "Put Halcyon on this computer permanently. Takes about 10 minutes.",
+                           "drive-harddisk-symbolic", "Install", self.install_os, suggested=True))
+        g.add(self.row("Install Firefox", "Get the official Firefox from Mozilla (no snaps).",
+                       "web-browser-symbolic", "Install", lambda b: self.helper(b, "firefox", "Firefox installed")))
+        g.add(self.row("Enable Flathub", "Unlock thousands of apps in Software: Spotify, Discord, Steam, OBS…",
+                       "system-software-install-symbolic", "Enable", lambda b: self.helper(b, "flathub", "Flathub enabled. Open Software to browse apps")))
+        g.add(self.row("Update your system", "Install the latest security fixes and improvements.",
+                       "software-update-available-symbolic", "Open", lambda b: self.spawn(["gnome-software", "--mode=updates"])))
+        g.add(self.row("Additional drivers", "NVIDIA graphics, Wi-Fi and other proprietary drivers.",
+                       "preferences-system-symbolic", "Open", lambda b: self.spawn(["software-properties-gtk", "--open-tab=4"])))
+        g.add(self.row("System snapshots", "Set up Timeshift so you can roll back if anything ever breaks.",
+                       "document-revert-symbolic", "Set up", lambda b: self.spawn(["timeshift-launcher"])))
+        g.add(self.row("Back up your files", "Automatic backups of your home folder with Déjà Dup.",
+                       "drive-multidisk-symbolic", "Open", lambda b: self.spawn(["deja-dup"])))
+        page.add(g)
+
+        # --- Make it yours ---
+        g2 = Adw.PreferencesGroup(title="Make it yours")
+        iface = Gio.Settings.new("org.gnome.desktop.interface")
+        dark = Adw.SwitchRow(title="Dark style", subtitle="Easy on the eyes at night")
+        dark.set_active(iface.get_string("color-scheme") == "prefer-dark")
+        dark.connect("notify::active", self.on_dark, iface)
+        g2.add(dark)
+
+        try:
+            dock = Gio.Settings.new("org.gnome.shell.extensions.dash-to-dock")
+            pos = Adw.ComboRow(title="Dock position", model=Gtk.StringList.new(["Bottom", "Left", "Right"]))
+            keys = ["BOTTOM", "LEFT", "RIGHT"]
+            cur = dock.get_string("dock-position")
+            pos.set_selected(keys.index(cur) if cur in keys else 0)
+            pos.connect("notify::selected", lambda r, _p: dock.set_string("dock-position", keys[r.get_selected()]))
+            g2.add(pos)
+            ah = Adw.SwitchRow(title="Auto-hide the dock", subtitle="Dock hides when a window overlaps it")
+            ah.set_active(dock.get_boolean("intellihide"))
+            ah.connect("notify::active", lambda r, _p: (dock.set_boolean("intellihide", r.get_active()), dock.set_boolean("dock-fixed", not r.get_active())))
+            g2.add(ah)
+        except Exception:
+            pass
+        g2.add(self.row("Settings", "Displays, sound, Wi-Fi, accounts and more.", "emblem-system-symbolic", "Open",
+                        lambda b: self.spawn(["gnome-control-center"])))
+        g2.add(self.row("Extensions", "Add features to your desktop.", "application-x-addon-symbolic", "Open",
+                        lambda b: self.spawn(["extension-manager"])))
+        page.add(g2)
+
+        # --- Footer ---
+        g3 = Adw.PreferencesGroup()
+        sw = Adw.SwitchRow(title="Show this window at login")
+        sw.set_active(os.path.exists(AUTOSTART) or not os.path.exists(os.path.expanduser("~/.config/halcyon-welcome-done")))
+        sw.connect("notify::active", self.on_autostart)
+        g3.add(sw)
+        page.add(g3)
+        # first run marker: stop auto-showing after first time unless user opts in
+        if not IS_LIVE:
+            os.makedirs(os.path.expanduser("~/.config"), exist_ok=True)
+            open(os.path.expanduser("~/.config/halcyon-welcome-done"), "a").close()
+
+    def row(self, title, subtitle, icon, label, cb, suggested=False):
+        r = Adw.ActionRow(title=title, subtitle=subtitle)
+        r.add_prefix(Gtk.Image.new_from_icon_name(icon))
+        b = Gtk.Button(label=label, valign=Gtk.Align.CENTER)
+        if suggested: b.add_css_class("suggested-action")
+        b.connect("clicked", cb)
+        r.add_suffix(b); r.set_activatable_widget(b)
+        return r
+
+    def toast(self, msg):
+        self.toasts.add_toast(Adw.Toast(title=msg, timeout=4))
+
+    def spawn(self, argv):
+        try:
+            subprocess.Popen(argv)
+        except FileNotFoundError:
+            self.toast(f"{argv[0]} is not installed")
+
+    def install_os(self, b):
+        self.spawn(["sh", "-c", 'sudo -E QT_QPA_PLATFORM="wayland;xcb" calamares'])
+
+    def helper(self, button, action, ok_msg):
+        button.set_sensitive(False)
+        spinner = Gtk.Spinner(spinning=True)
+        old = button.get_child(); button.set_child(spinner)
+        def work():
+            rc = subprocess.call(["pkexec", HELPER, action])
+            GLib.idle_add(done, rc)
+        def done(rc):
+            button.set_child(old); button.set_sensitive(True)
+            self.toast(ok_msg if rc == 0 else "Something went wrong. Are you connected to the internet?")
+        threading.Thread(target=work, daemon=True).start()
+
+    def on_dark(self, row, _p, iface):
+        d = row.get_active()
+        iface.set_string("color-scheme", "prefer-dark" if d else "default")
+        iface.set_string("gtk-theme", "Yaru-blue-dark" if d else "Yaru-blue")
+
+    def on_autostart(self, row, _p):
+        if row.get_active():
+            os.makedirs(os.path.dirname(AUTOSTART), exist_ok=True)
+            with open(AUTOSTART, "w") as f:
+                f.write("[Desktop Entry]\nType=Application\nName=Halcyon Welcome\nExec=halcyon-welcome\nIcon=halcyon-logo\nX-GNOME-Autostart-enabled=true\n")
+        else:
+            with open(AUTOSTART, "w") as f:
+                f.write("[Desktop Entry]\nType=Application\nName=Halcyon Welcome\nExec=halcyon-welcome\nHidden=true\n")
+
+
+class App(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="io.halcyon.Welcome", flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+        self.connect("startup", self.on_startup)
+
+    def on_startup(self, _app):
+        # Follow the desktop's light/dark setting directly, even if the
+        # settings portal is not up yet at login.
+        self._iface = Gio.Settings.new("org.gnome.desktop.interface")
+        self._iface.connect("changed::color-scheme", lambda *_: self.sync_style())
+        self.sync_style()
+
+    def sync_style(self):
+        dark = self._iface.get_string("color-scheme") == "prefer-dark"
+        Adw.StyleManager.get_default().set_color_scheme(
+            Adw.ColorScheme.FORCE_DARK if dark else Adw.ColorScheme.DEFAULT)
+    def do_activate(self):
+        win = self.props.active_window or Welcome(self)
+        win.present()
+
+
+if __name__ == "__main__":
+    sys.exit(App().run(sys.argv))

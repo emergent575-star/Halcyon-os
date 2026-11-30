@@ -1,0 +1,12 @@
+PRETTY_NAME="Halcyon OS 1.1 Beta"
+NAME="Halcyon OS"
+VERSION_ID="1.1"
+VERSION="1.1 Beta (Dawn)"
+VERSION_CODENAME=dawn
+ID=halcyon
+ID_LIKE="ubuntu debian"
+HOME_URL="https://github.com/"
+SUPPORT_URL="https://askubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+LOGO=halcyon-logo
+UBUNTU_CODENAME=noble

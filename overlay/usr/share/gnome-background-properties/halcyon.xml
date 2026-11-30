@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>Halcyon Waves</name>
+    <filename>/usr/share/backgrounds/halcyon/halcyon-light.png</filename>
+    <filename-dark>/usr/share/backgrounds/halcyon/halcyon-dark.png</filename-dark>
+    <options>zoom</options><shade_type>solid</shade_type>
+    <pcolor>#1E1B4B</pcolor><scolor>#0B1026</scolor>
+  </wallpaper>
+</wallpapers>

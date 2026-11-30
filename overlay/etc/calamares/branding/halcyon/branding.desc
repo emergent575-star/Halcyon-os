@@ -1,0 +1,35 @@
+---
+componentName: halcyon
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1024px,680px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+    productName:         Halcyon OS
+    shortProductName:    Halcyon
+    version:             1.1 Beta
+    shortVersion:        1.1
+    versionedName:       Halcyon OS 1.1 Beta
+    shortVersionedName:  Halcyon 1.1 Beta
+    bootloaderEntryName: Halcyon
+    productUrl:          https://github.com/
+    supportUrl:          https://askubuntu.com/
+    knownIssuesUrl:      https://askubuntu.com/
+    releaseNotesUrl:     https://github.com/
+    donateUrl:           ""
+images:
+    productLogo:         "logo.png"
+    productIcon:         "icon.png"
+    productWelcome:      "welcome.png"
+slideshow:               "show.qml"
+slideshowAPI:            2
+style:
+   SidebarBackground:        "#111633"
+   SidebarText:              "#E0E7FF"
+   SidebarTextCurrent:       "#FFFFFF"
+   SidebarBackgroundCurrent: "#3B82F6"
+uploadServer:
+    type: "none"
