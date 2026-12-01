@@ -7,6 +7,16 @@ and keyboard work too). Built on **Ubuntu 24.04 LTS** and the **Phosh** mobile
 shell (the one used by postmarketOS, Mobian and the Librem 5), completely
 re-skinned as Lantern.
 
+## Screenshots
+
+| Lantern Hub | App drawer | Lock screen |
+|---|---|---|
+| ![Hub](screenshots/1-lantern-hub.png) | ![Apps](screenshots/2-app-drawer.png) | ![Lock](screenshots/3-lock-screen.png) |
+
+## Download
+
+**[Get the ISO from the `lantern-iso` branch](https://github.com/emergent575-star/Halcyon-os/tree/lantern-iso)**: it's split into pieces (GitHub's 100 MB file limit) with one-click join scripts.
+
 ## The Lantern look
 - **Amber-on-night design**: glowing amber accents, Manrope type, frosted tiles.
 - **Sky-lantern wallpapers** for portrait (phone) and landscape (tablet/PC).
