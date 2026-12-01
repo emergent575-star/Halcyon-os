@@ -1,0 +1,35 @@
+---
+componentName: lantern
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1024px,680px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+    productName:         Lantern OS
+    shortProductName:    Lantern
+    version:             1.0 Beta
+    shortVersion:        1.0
+    versionedName:       Lantern OS 1.0 Beta
+    shortVersionedName:  Lantern 1.0 Beta
+    bootloaderEntryName: Lantern
+    productUrl:          https://github.com/
+    supportUrl:          https://askubuntu.com/
+    knownIssuesUrl:      https://askubuntu.com/
+    releaseNotesUrl:     https://github.com/
+    donateUrl:           ""
+images:
+    productLogo:         "logo.png"
+    productIcon:         "icon.png"
+    productWelcome:      "welcome.png"
+slideshow:               "show.qml"
+slideshowAPI:            2
+style:
+   SidebarBackground:        "#120E1F"
+   SidebarText:              "#FED7AA"
+   SidebarTextCurrent:       "#FFFFFF"
+   SidebarBackgroundCurrent: "#EA580C"
+uploadServer:
+    type: "none"

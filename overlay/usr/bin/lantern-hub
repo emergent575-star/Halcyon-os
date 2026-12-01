@@ -1,0 +1,209 @@
+#!/usr/bin/python3
+"""Lantern Hub - the touch-first setup & control centre of Lantern OS."""
+import os
+import subprocess
+import sys
+import threading
+
+import gi
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
+
+HELPER = "/usr/lib/lantern/lantern-helper"
+DONE_MARK = os.path.expanduser("~/.config/lantern-hub-done")
+IS_LIVE = os.path.exists("/run/casper") or "boot=casper" in open("/proc/cmdline").read()
+
+CSS = b"""
+.lantern-hero { padding: 18px 12px 6px 12px; }
+.lantern-title { font-family: Manrope; font-weight: 800; font-size: 26pt; }
+.lantern-sub { opacity: 0.75; }
+.tile {
+  border-radius: 22px; padding: 16px; min-height: 108px;
+  background: alpha(#FDBA74, 0.10);
+  border: 1px solid alpha(#FDBA74, 0.18);
+}
+.tile:hover { background: alpha(#FDBA74, 0.18); }
+.tile:active { background: alpha(#FDBA74, 0.28); }
+.tile.primary { background: linear-gradient(135deg, #F59E0B, #EA580C); color: #1C0F05; border: none; }
+.tile.primary .tile-sub { color: alpha(#1C0F05, 0.8); }
+.tile-icon { color: #FDBA74; }
+.tile.primary .tile-icon { color: #1C0F05; }
+.tile-title { font-weight: 700; font-size: 12.5pt; }
+.tile-sub { font-size: 9.5pt; opacity: 0.75; }
+"""
+
+
+def have(cmd):
+    return GLib.find_program_in_path(cmd) is not None
+
+
+class Hub(Adw.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="Lantern Hub")
+        self.set_default_size(420, 820)
+        self.toasts = Adw.ToastOverlay()
+        tv = Adw.ToolbarView()
+        hb = Adw.HeaderBar()
+        tv.add_top_bar(hb)
+        self.toasts.set_child(tv)
+        self.set_content(self.toasts)
+
+        scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+        clamp = Adw.Clamp(maximum_size=760, tightening_threshold=420)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin_start=14, margin_end=14, margin_bottom=24)
+        clamp.set_child(box)
+        scroller.set_child(clamp)
+        tv.set_content(scroller)
+
+        # Hero
+        hero = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, css_classes=["lantern-hero"])
+        logo = Gtk.Image.new_from_icon_name("lantern-logo")
+        logo.set_pixel_size(96)
+        hero.append(logo)
+        t = Gtk.Label(label="Lantern OS", css_classes=["lantern-title"])
+        hero.append(t)
+        sub = Gtk.Label(label="Your phone-style Linux. Tap a tile to get going.",
+                        wrap=True, justify=Gtk.Justification.CENTER, css_classes=["lantern-sub"])
+        hero.append(sub)
+        box.append(hero)
+
+        # Tiles
+        box.append(self.section("Get started"))
+        g = self.grid()
+        if IS_LIVE and have("calamares"):
+            self.add_tile(g, "Install Lantern", "Make it permanent on this device", "drive-harddisk-symbolic",
+                          self.install_os, primary=True, wide=True)
+        self.add_tile(g, "Get apps", "Enable Flathub: thousands of apps", "system-software-install-symbolic",
+                      lambda *_: self.helper("flathub", "Flathub enabled. Opening Software", then=["gnome-software"]))
+        self.add_tile(g, "Firefox", "Official Mozilla build, no snaps", "web-browser-symbolic",
+                      lambda *_: self.helper("firefox", "Firefox installed"))
+        self.add_tile(g, "Updates", "Security fixes & new features", "software-update-available-symbolic",
+                      lambda *_: self.spawn(["gnome-software", "--mode=updates"]))
+        self.add_tile(g, "Wi-Fi", "Connect to a network", "network-wireless-symbolic",
+                      lambda *_: self.spawn(["gnome-control-center", "wifi"]))
+        box.append(g)
+
+        box.append(self.section("Make it yours"))
+        g2 = self.grid()
+        self.add_tile(g2, "Wallpaper", "Pick a background", "preferences-desktop-wallpaper-symbolic",
+                      lambda *_: self.spawn(["gnome-control-center", "background"]))
+        self.add_tile(g2, "Display size", "Make everything bigger or smaller", "video-display-symbolic",
+                      lambda *_: self.spawn(["gnome-control-center", "display"]))
+        self.add_tile(g2, "Shell tweaks", "Quick settings, lock screen, keyboard", "applications-system-symbolic",
+                      lambda *_: self.spawn(["phosh-mobile-settings"]))
+        self.add_tile(g2, "All settings", "Sound, Bluetooth, accounts, privacy", "emblem-system-symbolic",
+                      lambda *_: self.spawn(["gnome-control-center"]))
+        box.append(g2)
+
+        # Appearance switches
+        prefs = Adw.PreferencesGroup(title="Appearance")
+        iface = Gio.Settings.new("org.gnome.desktop.interface")
+        dark = Adw.SwitchRow(title="Night mode", subtitle="Dark look everywhere")
+        dark.set_active(iface.get_string("color-scheme") == "prefer-dark")
+        dark.connect("notify::active", lambda r, _p: iface.set_string(
+            "color-scheme", "prefer-dark" if r.get_active() else "default"))
+        prefs.add(dark)
+        big = Adw.SwitchRow(title="Large text", subtitle="Easier to read")
+        big.set_active(iface.get_double("text-scaling-factor") > 1.0)
+        big.connect("notify::active", lambda r, _p: iface.set_double(
+            "text-scaling-factor", 1.25 if r.get_active() else 1.0))
+        prefs.add(big)
+        show = Adw.SwitchRow(title="Show Lantern Hub at login")
+        show.set_active(not os.path.exists(DONE_MARK))
+        show.connect("notify::active", self.on_show)
+        prefs.add(show)
+        box.append(prefs)
+
+    # --- building blocks -------------------------------------------------
+    def section(self, text):
+        lbl = Gtk.Label(label=text, xalign=0, css_classes=["heading"], margin_top=6)
+        return lbl
+
+    def grid(self):
+        fb = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True,
+                         min_children_per_line=2, max_children_per_line=4,
+                         column_spacing=10, row_spacing=10)
+        return fb
+
+    def add_tile(self, flow, title, subtitle, icon, cb, primary=False, wide=False):
+        btn = Gtk.Button(css_classes=["tile"] + (["primary"] if primary else []))
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, valign=Gtk.Align.START)
+        img = Gtk.Image.new_from_icon_name(icon)
+        img.set_pixel_size(28)
+        img.set_halign(Gtk.Align.START)
+        img.add_css_class("tile-icon")
+        inner.append(img)
+        inner.append(Gtk.Label(label=title, xalign=0, css_classes=["tile-title"], wrap=True))
+        inner.append(Gtk.Label(label=subtitle, xalign=0, css_classes=["tile-sub"], wrap=True))
+        btn.set_child(inner)
+        btn.connect("clicked", cb)
+        child = Gtk.FlowBoxChild(child=btn, focusable=False)
+        flow.append(child)
+        return btn
+
+    # --- actions ---------------------------------------------------------
+    def toast(self, msg):
+        self.toasts.add_toast(Adw.Toast(title=msg, timeout=4))
+
+    def spawn(self, argv):
+        try:
+            subprocess.Popen(argv)
+        except FileNotFoundError:
+            self.toast(f"{argv[0]} is not installed")
+
+    def install_os(self, *_):
+        self.spawn(["sh", "-c", 'sudo -E QT_QPA_PLATFORM="wayland;xcb" calamares'])
+
+    def helper(self, action, ok_msg, then=None):
+        self.toast("Working… you may be asked for your password")
+
+        def work():
+            rc = subprocess.call(["pkexec", HELPER, action])
+            GLib.idle_add(done, rc)
+
+        def done(rc):
+            if rc == 0:
+                self.toast(ok_msg)
+                if then:
+                    self.spawn(then)
+            else:
+                self.toast("That didn't work. Are you connected to the internet?")
+        threading.Thread(target=work, daemon=True).start()
+
+    def on_show(self, row, _p):
+        os.makedirs(os.path.dirname(DONE_MARK), exist_ok=True)
+        if row.get_active():
+            if os.path.exists(DONE_MARK):
+                os.remove(DONE_MARK)
+        else:
+            open(DONE_MARK, "a").close()
+
+
+class App(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="io.lantern.Hub", flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+        self.connect("startup", self.on_startup)
+
+    def on_startup(self, _app):
+        prov = Gtk.CssProvider()
+        prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov,
+                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        # follow light/dark directly (works even before the settings portal is up)
+        self._iface = Gio.Settings.new("org.gnome.desktop.interface")
+        self._iface.connect("changed::color-scheme", lambda *_: self.sync_style())
+        self.sync_style()
+
+    def sync_style(self):
+        dark = self._iface.get_string("color-scheme") == "prefer-dark"
+        Adw.StyleManager.get_default().set_color_scheme(
+            Adw.ColorScheme.FORCE_DARK if dark else Adw.ColorScheme.DEFAULT)
+
+    def do_activate(self):
+        win = self.props.active_window or Hub(self)
+        win.present()
+
+
+if __name__ == "__main__":
+    sys.exit(App().run(sys.argv))

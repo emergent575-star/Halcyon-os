@@ -1,0 +1,235 @@
+/* =====================================================================
+ * Lantern Shell theme
+ * Restyles the Phosh touch shell (top bar, quick settings, app drawer,
+ * lock screen, keypad, notifications, dialogs). Loaded through the
+ * user's gtk-3.0/gtk.css, so it sits on top of Phosh's built-in style.
+ * Selectors are scoped to Phosh widgets so other GTK3 apps are untouched.
+ * ===================================================================== */
+
+/* ---- Palette ------------------------------------------------------- */
+@define-color lantern_night     #0E0B16;
+@define-color lantern_dusk      #1B1530;
+@define-color lantern_plum      #2A1F4A;
+@define-color lantern_amber     #F59E0B;
+@define-color lantern_ember     #EA580C;
+@define-color lantern_glow      #FDBA74;
+@define-color lantern_cream     #FFF7ED;
+
+/* Phosh reads these names: redefining them recolours the whole shell */
+@define-color phosh_fg_color               @lantern_cream;
+@define-color phosh_bg_color               @lantern_night;
+@define-color phosh_borders_color          alpha(@lantern_glow, 0.14);
+@define-color phosh_activity_bg_color      @lantern_dusk;
+@define-color phosh_notification_bg_color  #1F1933;
+@define-color phosh_button_bg_color        alpha(@lantern_cream, 0.07);
+@define-color phosh_button_hover_bg_color  alpha(@lantern_glow, 0.16);
+@define-color phosh_button_active_bg_color alpha(@lantern_glow, 0.26);
+@define-color phosh_splash_bg_color        @lantern_night;
+@define-color phosh_splash_fg_color        @lantern_cream;
+@define-color theme_selected_bg_color      @lantern_amber;
+@define-color theme_selected_fg_color      #1C0F05;
+
+/* ---- Type ---------------------------------------------------------- */
+phosh-top-panel, phosh-home, phosh-app-grid, .phosh-overview,
+phosh-lockscreen, .phosh-settings-menu, phosh-notification-frame,
+.phosh-system-modal-dialog, phosh-power-menu, phosh-osd-window {
+  font-family: "Manrope", "Inter", sans-serif;
+}
+
+/* ---- Top bar ------------------------------------------------------- */
+phosh-top-panel {
+  background-color: @lantern_night;
+  color: @lantern_cream;
+}
+phosh-top-panel .phosh-topbar-clock {
+  font-weight: 800;
+  font-size: 16px;
+  color: @lantern_glow;
+}
+phosh-top-panel .indicators { font-weight: 700; }
+.phosh-topbar-button:hover { background-color: alpha(@lantern_glow, 0.12); }
+
+/* ---- Quick settings (swipe down) ----------------------------------- */
+.phosh-settings-menu {
+  background-image: linear-gradient(180deg, @lantern_night 0%, @lantern_dusk 100%);
+  border-bottom-left-radius: 28px;
+  border-bottom-right-radius: 28px;
+  box-shadow: 0 10px 30px alpha(black, 0.5);
+}
+#phosh_quick_settings flowboxchild > button {
+  border-radius: 20px;
+  padding: 12px 14px;
+  font-weight: 700;
+  background-color: alpha(@lantern_cream, 0.07);
+  border: 1px solid alpha(@lantern_glow, 0.10);
+}
+#phosh_quick_settings flowboxchild > button:hover {
+  background-color: alpha(@lantern_glow, 0.15);
+}
+#phosh_quick_settings flowboxchild > button.phosh-qs-active,
+#phosh_quick_settings flowboxchild > button.phosh-qs-active:hover {
+  background-image: linear-gradient(135deg, @lantern_amber, @lantern_ember);
+  color: #1C0F05;
+  border-color: transparent;
+}
+.phosh-settings-menu scale trough { background-color: alpha(@lantern_cream, 0.12); border-radius: 99px; min-height: 8px; }
+.phosh-settings-menu scale trough > highlight { background-image: linear-gradient(90deg, @lantern_amber, @lantern_ember); border-radius: 99px; }
+.phosh-settings-menu scale slider { background-color: @lantern_cream; border-radius: 99px; min-width: 22px; min-height: 22px; }
+.phosh-settings-list-box { border-radius: 18px; background-color: alpha(@lantern_cream, 0.05); }
+#system-menu button { border-radius: 16px; }
+
+/* ---- Home bar + app drawer (swipe up) ------------------------------ */
+phosh-home { background-color: @lantern_night; }
+#powerbar { color: @lantern_glow; }
+
+.phosh-overview,
+phosh-app-grid {
+  background-color: @lantern_night;
+  background-image:
+    radial-gradient(ellipse at 50% 110%, alpha(@lantern_ember, 0.35) 0%, alpha(@lantern_ember, 0) 60%),
+    linear-gradient(180deg, @lantern_night 0%, @lantern_dusk 70%, #2B1A3A 100%);
+}
+phosh-app-grid separator {
+  background: alpha(@lantern_glow, 0.18);
+  margin: 6px 40px;
+}
+phosh-app-grid-button button {
+  border-radius: 24px;
+  padding: 6px 2px;
+  font-weight: 600;
+  color: @lantern_cream;
+}
+phosh-app-grid-button button:hover { background-color: alpha(@lantern_glow, 0.10); }
+phosh-app-grid-button button:active { background-color: alpha(@lantern_glow, 0.22); }
+.search-active phosh-app-grid-button:first-child button {
+  background-color: alpha(@lantern_amber, 0.25);
+  box-shadow: inset 0 0 0 2px alpha(@lantern_amber, 0.6);
+}
+
+/* Favourites row: a frosted dock */
+.phosh-favorite { border-radius: 22px; padding: 6px; }
+.phosh-favorite:hover { background-color: alpha(@lantern_glow, 0.12); }
+
+/* Search */
+.phosh-search-bar {
+  border-radius: 99px;
+  padding: 6px 20px 6px 16px;
+  background-color: alpha(@lantern_cream, 0.08);
+  border: 1px solid alpha(@lantern_glow, 0.18);
+  color: @lantern_cream;
+}
+.phosh-search-bar:focus {
+  border-color: @lantern_amber;
+  box-shadow: 0 0 0 3px alpha(@lantern_amber, 0.25);
+}
+#phosh-filter-adaptive-btn {
+  background-image: linear-gradient(135deg, @lantern_amber, @lantern_ember);
+  color: #1C0F05;
+  font-weight: 800;
+  border: none;
+}
+
+/* Running apps (task cards) */
+phosh-activity box button { border-radius: 22px; background-color: @lantern_dusk; }
+.phosh-activity-close-button { background-color: alpha(@lantern_ember, 0.85); color: white; }
+
+/* ---- Lock screen --------------------------------------------------- */
+phosh-lockscreen,
+.phosh-lockshield {
+  background-color: @lantern_night;
+  background-image:
+    linear-gradient(180deg, alpha(@lantern_night, 0.15), alpha(@lantern_night, 0.75)),
+    url("file:///usr/share/backgrounds/lantern/lantern-portrait.png");
+  background-size: cover;
+  background-position: center;
+}
+#phosh-lockscreen-clock {
+  font-family: "Manrope", sans-serif;
+  font-weight: 200;
+  font-size: 96px;
+  color: @lantern_cream;
+  text-shadow: 0 0 24px alpha(@lantern_amber, 0.55);
+}
+.p-small #phosh-lockscreen-clock { font-size: 76px; }
+#phosh-lockscreen-date {
+  font-weight: 700;
+  font-size: 18px;
+  color: @lantern_glow;
+  letter-spacing: 1px;
+}
+.phosh-lockscreen-arrow { color: @lantern_glow; }
+.phosh-lockscreen-pin,
+.phosh-lockscreen-pin:focus {
+  background-color: alpha(@lantern_cream, 0.10);
+  border-radius: 99px;
+  font-size: 22px;
+  padding: 10px 18px;
+}
+phosh-keypad button {
+  border-radius: 99px;
+  min-width: 64px;
+  min-height: 64px;
+  background-color: alpha(@lantern_cream, 0.08);
+  border: 1px solid alpha(@lantern_glow, 0.14);
+}
+phosh-keypad button:hover { background-color: alpha(@lantern_glow, 0.18); }
+phosh-keypad button:active {
+  background-image: linear-gradient(135deg, @lantern_amber, @lantern_ember);
+  color: #1C0F05;
+}
+phosh-keypad label.digit { font-family: "Manrope", sans-serif; font-weight: 600; }
+phosh-lockscreen .text-only-button { color: @lantern_glow; }
+phosh-lockscreen button.suggested-action {
+  background-image: linear-gradient(135deg, @lantern_amber, @lantern_ember);
+  color: #1C0F05;
+  border: none;
+}
+
+/* ---- Notifications ------------------------------------------------- */
+phosh-notification-frame .notification-container,
+phosh-notification-banner .notification-container,
+.phosh-notification-tray list row .notification-container {
+  border-radius: 20px;
+  background-color: alpha(#1F1933, 0.96);
+  border: 1px solid alpha(@lantern_glow, 0.12);
+}
+phosh-notification-content .actions-area button {
+  border-radius: 14px;
+  background-color: alpha(@lantern_glow, 0.12);
+}
+#phosh-notifications-clear-all-btn { border-radius: 99px; color: @lantern_glow; }
+
+/* ---- Dialogs, power menu, OSD -------------------------------------- */
+.phosh-system-modal-dialog {
+  border-radius: 28px;
+  background-color: #1A1429;
+  border: 1px solid alpha(@lantern_glow, 0.12);
+  box-shadow: 0 20px 60px alpha(black, 0.6);
+}
+.phosh-system-modal-dialog-buttons button { border-radius: 16px; margin: 6px; }
+.phosh-system-modal-dialog-buttons button.suggested-action,
+.phosh-system-modal-dialog-buttons button:last-child:not(:only-child) {
+  background-image: linear-gradient(135deg, @lantern_amber, @lantern_ember);
+  color: #1C0F05;
+  border: none;
+}
+phosh-power-menu grid button {
+  border-radius: 22px;
+  background-color: alpha(@lantern_cream, 0.07);
+}
+phosh-power-menu grid button:hover { background-color: alpha(@lantern_glow, 0.18); }
+#osd-bubble {
+  border-radius: 99px;
+  background-color: alpha(#1A1429, 0.95);
+  border: 1px solid alpha(@lantern_glow, 0.16);
+}
+phosh-osd-window levelbar block.low,
+phosh-osd-window levelbar block.high,
+phosh-osd-window levelbar block.full { background-color: @lantern_amber; }
+
+/* ---- Splash when an app launches ----------------------------------- */
+phosh-splash.dark, phosh-splash.light { background-color: @lantern_night; color: @lantern_cream; }
+
+/* ---- Media player widget ------------------------------------------- */
+phosh-media-player { border-radius: 20px; background-color: alpha(@lantern_cream, 0.06); }
+phosh-media-player button:hover { background-color: alpha(@lantern_glow, 0.16); }

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Lantern session setup
+Exec=/usr/lib/lantern/lantern-session-setup
+NoDisplay=true
+X-GNOME-Autostart-Phase=Initialization

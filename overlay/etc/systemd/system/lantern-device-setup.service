@@ -1,0 +1,11 @@
+[Unit]
+Description=Lantern OS device tweaks
+Before=display-manager.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/lantern/lantern-device-setup
+
+[Install]
+WantedBy=multi-user.target

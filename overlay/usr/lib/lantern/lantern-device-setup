@@ -1,0 +1,17 @@
+#!/bin/sh
+# Runs at boot (before the login screen): writes device-specific shell tweaks.
+mkdir -p /run/lantern
+has_battery=no
+for t in /sys/class/power_supply/*/type; do
+  [ -r "$t" ] && [ "$(cat "$t")" = "Battery" ] && has_battery=yes
+done
+if [ "$has_battery" = no ]; then
+  cat > /run/lantern/device.css <<'CSS'
+/* no battery on this device (desktop / VM): hide the battery indicator */
+phosh-top-panel .indicators > :last-child,
+phosh-lockscreen .indicators > :last-child { opacity: 0; }
+CSS
+else
+  echo "/* battery present */" > /run/lantern/device.css
+fi
+chmod 644 /run/lantern/device.css

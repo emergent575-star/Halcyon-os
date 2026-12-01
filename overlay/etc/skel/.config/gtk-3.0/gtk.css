@@ -1,0 +1,3 @@
+/* Lantern OS shell look (delete these lines to return to stock Phosh) */
+@import url("file:///usr/share/lantern/shell/lantern-shell.css");
+@import url("file:///run/lantern/device.css");

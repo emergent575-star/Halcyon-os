@@ -1,0 +1,17 @@
+#!/bin/sh
+# Per-login setup for Lantern sessions (runs before the shell starts).
+
+# Live USB: never lock the screen (the live user has no password).
+if [ -d /run/casper ] || grep -q "boot=casper" /proc/cmdline; then
+  gsettings set org.gnome.desktop.screensaver lock-enabled false
+  gsettings set org.gnome.desktop.session idle-delay 0
+fi
+
+GTKDIR="$HOME/.config/gtk-3.0"
+mkdir -p "$GTKDIR"
+
+# Make sure the Lantern shell look is linked in (also for older accounts)
+if ! grep -q "/run/lantern/device.css" "$GTKDIR/gtk.css" 2>/dev/null; then
+  [ -e "$GTKDIR/gtk.css" ] && ! grep -q lantern-shell.css "$GTKDIR/gtk.css" && cp "$GTKDIR/gtk.css" "$GTKDIR/gtk.css.before-lantern"
+  cp /etc/skel/.config/gtk-3.0/gtk.css "$GTKDIR/gtk.css"
+fi

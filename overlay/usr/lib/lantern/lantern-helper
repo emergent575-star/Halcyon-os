@@ -1,0 +1,17 @@
+#!/bin/bash
+# Privileged actions for Lantern Hub (invoked through pkexec).
+set -e
+case "$1" in
+  firefox)
+    install -d -m 0755 /etc/apt/keyrings
+    wget -qO /etc/apt/keyrings/packages.mozilla.org.asc https://packages.mozilla.org/apt/repo-signing-key.gpg
+    echo "deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main" > /etc/apt/sources.list.d/mozilla.list
+    printf 'Package: *\nPin: origin packages.mozilla.org\nPin-Priority: 1000\n' > /etc/apt/preferences.d/mozilla.pref
+    apt-get update -o Dir::Etc::sourcelist=sources.list.d/mozilla.list -o Dir::Etc::sourceparts=- -o APT::Get::List-Cleanup=0
+    DEBIAN_FRONTEND=noninteractive apt-get install -y firefox
+    ;;
+  flathub)
+    flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    ;;
+  *) echo "unknown action"; exit 2;;
+esac

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Install Lantern
+Comment=Install Lantern OS on this device
+Exec=sh -c 'sudo -E QT_QPA_PLATFORM="wayland;xcb" calamares'
+Icon=lantern-logo
+Categories=System;
+StartupWMClass=calamares
+X-Purism-FormFactor=Workstation;Mobile;

@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false"><name>Lantern Sky (landscape)</name>
+    <filename>/usr/share/backgrounds/lantern/lantern-landscape.png</filename>
+    <options>zoom</options><pcolor>#0E0B16</pcolor><scolor>#0E0B16</scolor></wallpaper>
+  <wallpaper deleted="false"><name>Lantern Sky (portrait)</name>
+    <filename>/usr/share/backgrounds/lantern/lantern-portrait.png</filename>
+    <options>zoom</options><pcolor>#0E0B16</pcolor><scolor>#0E0B16</scolor></wallpaper>
+</wallpapers>

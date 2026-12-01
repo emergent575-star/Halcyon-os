@@ -1,0 +1,44 @@
+# ===== Lantern OS defaults =====
+[sm.puri.phosh]
+favorites=['org.gnome.Calls.desktop', 'sm.puri.Chatty.desktop', 'org.gnome.Epiphany.desktop', 'org.gnome.Snapshot.desktop', 'dev.tchx84.Portfolio.desktop', 'io.lantern.Hub.desktop']
+app-filter-mode=@as []
+
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+gtk-theme='Adwaita-dark'
+icon-theme='Papirus-Dark'
+font-name='Inter 11'
+document-font-name='Inter 11'
+monospace-font-name='JetBrains Mono 11'
+font-hinting='slight'
+clock-show-weekday=true
+show-battery-percentage=true
+
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/lantern/lantern-landscape.png'
+picture-uri-dark='file:///usr/share/backgrounds/lantern/lantern-landscape.png'
+picture-options='zoom'
+primary-color='#0E0B16'
+
+[org.gnome.desktop.screensaver]
+picture-uri='file:///usr/share/backgrounds/lantern/lantern-portrait.png'
+primary-color='#0E0B16'
+
+[org.gnome.desktop.peripherals.touchpad]
+tap-to-click=true
+natural-scroll=true
+
+[org.gnome.desktop.privacy]
+report-technical-problems=false
+remove-old-temp-files=true
+remove-old-trash-files=true
+
+[org.gnome.settings-daemon.plugins.color]
+night-light-schedule-automatic=true
+
+[org.gnome.software]
+first-run=false
+packaging-format-preference=['deb', 'flatpak']
+
+[org.gnome.TextEditor]
+style-scheme='Adwaita-dark'

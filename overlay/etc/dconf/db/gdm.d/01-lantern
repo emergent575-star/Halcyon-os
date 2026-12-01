@@ -1,0 +1,7 @@
+[org/gnome/login-screen]
+logo='/usr/share/pixmaps/lantern-logo-gdm.png'
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+font-name='Inter 11'
+[org/gnome/desktop/a11y/applications]
+screen-keyboard-enabled=true

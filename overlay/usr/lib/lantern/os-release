@@ -1,0 +1,12 @@
+PRETTY_NAME="Lantern OS 1.0 Beta"
+NAME="Lantern OS"
+VERSION_ID="1.0"
+VERSION="1.0 Beta (Ember)"
+VERSION_CODENAME=ember
+ID=lantern
+ID_LIKE="ubuntu debian"
+HOME_URL="https://github.com/emergent575-star"
+SUPPORT_URL="https://askubuntu.com/"
+BUG_REPORT_URL="https://github.com/emergent575-star"
+LOGO=lantern-logo
+UBUNTU_CODENAME=noble

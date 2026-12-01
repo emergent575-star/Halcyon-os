@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lantern Hub
+Comment=Set up and personalise Lantern OS
+Exec=lantern-hub
+Icon=lantern-logo
+Categories=GNOME;GTK;System;Settings;
+StartupNotify=true
+X-Purism-FormFactor=Workstation;Mobile;
